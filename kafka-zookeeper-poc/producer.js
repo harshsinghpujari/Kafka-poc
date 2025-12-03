@@ -6,7 +6,7 @@ const kafka = new Kafka({
 })
 
 const producer = kafka.producer()
-const topic = 'test-topoic'
+const topic = 'test-topic'
 
 const run = async() => {
   await producer.connect()
