@@ -1,0 +1,33 @@
+version: '3'
+services:
+  # 1. Zookeeper Service
+  zookeeper:
+    image: confluentinc/cp-zookeeper:latest
+    container_name: zookeeper
+    ports:
+      - "2181:2181" # Expose port 2181 to the host
+    environment:
+      ZOOKEEPER_CLIENT_PORT: 2181
+      ZOOKEEPER_TICK_TIME: 2000
+
+  # 2. Kafka Broker Service
+  kafka:
+    image: confluentinc/cp-kafka:7.6.1
+    container_name: kafka
+    ports:
+      # Port 9092 for the Node.js app (outside Docker network)
+      - "9092:9092"
+    depends_on:
+      - zookeeper # Ensures Zookeeper starts first
+    environment:
+      # Broker ID is the unique identifier for this Kafka instance
+      KAFKA_BROKER_ID: 1
+      # Where to find Zookeeper (using the service name 'zookeeper' within the Docker network)
+      KAFKA_ZOOKEEPER_CONNECT: zookeeper:2181
+      # Two listener configurations:
+      # 1. INTERNAL: For communication between containers (kafka:29092)
+      # 2. EXTERNAL: For communication from your host OS (localhost:9092)
+      KAFKA_LISTENER_SECURITY_PROTOCOL_MAP: PLAINTEXT_INTERNAL:PLAINTEXT,PLAINTEXT_EXTERNAL:PLAINTEXT
+      KAFKA_ADVERTISED_LISTENERS: PLAINTEXT_INTERNAL://kafka:29092,PLAINTEXT_EXTERNAL://localhost:9092
+      KAFKA_INTER_BROKER_LISTENER_NAME: PLAINTEXT_INTERNAL
+      KAFKA_OFFSETS_TOPIC_REPLICATION_FACTOR: 1
