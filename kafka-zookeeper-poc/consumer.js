@@ -32,7 +32,6 @@ const run = async() => {
         Timestamp: new Date(parseInt(message.timestamp)).toISOString(),
       })
       console.log('------------------------')
-      // NOTE: KafkaJS handles committing the offset automatically 
     },
   })
 }
